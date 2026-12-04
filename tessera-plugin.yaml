@@ -1,0 +1,41 @@
+id: better_thermostat
+version: 0.2.0
+api: "0.26"
+icon: thermostat
+maintainer: RAPA96
+license: MIT
+stage: beta
+topics: [home]
+requires:
+  esphome: 2026.6.2
+boards: any
+flash_kb: 14
+
+permissions:
+  home_assistant_actions:
+    - climate.set_temperature
+    - climate.set_hvac_mode
+
+tiles:
+  - id: bt_card
+    name: tile_name
+    icon: thermostat
+    domains: [climate]
+    attributes:
+      - current_temperature
+      - temperature
+      - min_temp
+      - max_temp
+      - hvac_action
+      - hvac_modes
+      - window_open
+      - current_humidity
+      - preset_mode
+    sizes:
+      min: 2x2
+      max: 4x4
+      full: true
+    memory: 2000
+    example: tile_example
+    options:
+      - { id: step, kind: number, min: 0.5, max: 1.0, default: 0.5, label: step_label }
