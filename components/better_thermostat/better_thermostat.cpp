@@ -17,8 +17,8 @@ class BetterThermostatTile : public tessera::Tile {
   void create(const tessera::TileContext &c) override {
 w_ = c.width;
 h_ = c.height;
-entity_ = roomy::text(c.entity);
-tile_name_ = roomy::text(c.name);
+entity_ = c.entity;
+tile_name_ = c.name;
 step_ = c.options["step"] | 0.5f;
 if (step_ <= 0.0f) step_ = 0.5f;
 title_ = ui::label(c.parent, Font::TITLE, theme::INK);
@@ -59,16 +59,16 @@ apply_theme();
   void on_state(JsonObjectConst data) override {
 const char *st = data["state"] | "";
 has_state_ = st[0] != '\0';
-hvac_mode_ = roomy::text(st);
+hvac_mode_ = st;
 const char *nm = data["name"] | "";
-if (tile_name_.empty() && nm[0] != '\0') tile_name_ = roomy::text(nm);
+if (tile_name_.empty() && nm[0] != '\0') tile_name_ = nm;
 JsonObjectConst a = data["attributes"];
 if (!a.isNull()) {
 if (!a["current_temperature"].isNull()) cur_temp_ = a["current_temperature"] | cur_temp_;
 if (!a["temperature"].isNull()) tgt_temp_ = a["temperature"] | tgt_temp_;
 if (!a["min_temp"].isNull()) min_temp_ = a["min_temp"] | min_temp_;
 if (!a["max_temp"].isNull()) max_temp_ = a["max_temp"] | max_temp_;
-hvac_action_ = roomy::text(a["hvac_action"] | "");
+hvac_action_ = (a["hvac_action"] | "");
 window_open_ = a["window_open"] | false;
  JsonArrayConst hm = a["hvac_modes"];
 if (!hm.isNull()) {
@@ -76,7 +76,7 @@ int n = 0;
 for (JsonVariantConst v : hm) {
 if (n >= 5) break;
 const char *m = v | "";
-if (m[0] != '\0') modes_[n++] = roomy::text(m);
+if (m[0] != '\0') modes_[n++] = m;
 }
 if (n > 0) mode_count_ = n;
 }
