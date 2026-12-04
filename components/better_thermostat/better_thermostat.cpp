@@ -36,7 +36,7 @@ lv_obj_set_style_arc_width(arc_, ui::px(14), LV_PART_INDICATOR);
 lv_obj_set_style_text_align(status_lbl_, LV_TEXT_ALIGN_CENTER, 0);
 win_icon_ = ui::label(c.parent, Font::ICON, theme::INK);
 lv_obj_set_style_text_align(win_icon_, LV_TEXT_ALIGN_CENTER, 0);
-ui::set_text(win_icon_, ui::icon(0xF11A4));
+ui::set_text(win_icon_, ui::icon(0xF05B1));
 lv_obj_add_flag(win_icon_, LV_OBJ_FLAG_HIDDEN);
 target_lbl_ = ui::label(c.parent, Font::DIGITS, theme::INK);
 lv_obj_set_style_text_align(target_lbl_, LV_TEXT_ALIGN_CENTER, 0);
@@ -128,7 +128,7 @@ if (hit(btn_preset_, pt.x, pt.y)) { menu_open_ = true; render(); return; }
  private:
 uint32_t preset_cp(const tessera::Text &p) {
 if (p == "eco") return 0xF032A;
-if (p == "away") return 0xF02DE;
+if (p == "away") return 0xF0583;
 if (p == "sleep") return 0xF04B2;
 return 0xF02DC;
 }
@@ -260,7 +260,7 @@ ui::set_color(lbl_preset_, has_pr ? theme::ON_ACCENT : theme::INK);
 if (menu_open_) lv_obj_clear_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
 else lv_obj_add_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
 static const char *kP[4] = {"eco", "away", "home", "sleep"};
-static const uint32_t kIc[4] = {0xF032A, 0xF02DE, 0xF02DC, 0xF04B2};
+static const uint32_t kIc[4] = {0xF032A, 0xF0583, 0xF02DC, 0xF04B2};
 for (int i = 0; i != 4; ++i) {
 bool act = preset_mode_ == kP[i];
 lv_obj_set_style_bg_color(preset_btns_[i], ui::color(act ? theme::ACCENT : theme::RAISED), 0);
