@@ -1,5 +1,7 @@
 {
   "app": {
+    "name": "Better Thermostat",
+    "description": "Control and monitor your Better Thermostat entity",
     "tile_name": "Better Thermostat",
     "tile_example": "21.5°",
     "step_label": "Temperature step (°C)"
