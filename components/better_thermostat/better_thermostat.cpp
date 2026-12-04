@@ -107,7 +107,7 @@ if (entity_.empty()) return;
 auto pt = tessera::tap_point();
 if (pt.x == -1 || pt.y == -1) return;
 if (menu_open_) {
-static const char *kPresets[4] = {"eco", "away", "home", "sleep"};for (int i = 0; i != 4; ++i) {
+static const char *kPresets[4] = {"Eco", "Away", "Home", "Sleep"};for (int i = 0; i != 4; ++i) {
 if (hit_in_menu(preset_btns_[i], pt.x, pt.y)) {
 JsonDocument d;
 d["preset_mode"] = kPresets[i];
@@ -128,9 +128,9 @@ if (hit(btn_preset_, pt.x, pt.y)) { menu_open_ = true; render(); return; }
 
  private:
 uint32_t preset_cp(const tessera::Text &p) {
-if (p == "eco") return 0xF032A;
-if (p == "away") return 0xF081C;
-if (p == "sleep") return 0xF04B2;
+if (p == "Eco") return 0xF032A;
+if (p == "Away") return 0xF081C;
+if (p == "Sleep") return 0xF04B2;
 return 0xF02DC;
 }
 bool hit(lv_obj_t *obj, int x, int y) {
@@ -269,10 +269,10 @@ if (!dragging_) {
 }
 bool heat = hvac_action_ == "heating" || hvac_mode_ == "heat";
     lv_color_t arc_col = ui::tone_color(tessera::Tone::NORMAL, theme::SUBTLE);
-    if (preset_mode_ == "eco") arc_col = ui::tone_color(tessera::Tone::GOOD, theme::SUBTLE);
-    else if (preset_mode_ == "away") arc_col = ui::tone_color(tessera::Tone::BUSY, theme::SUBTLE);
-    else if (preset_mode_ == "home") arc_col = ui::color(theme::INSTRUMENT);
-    else if (preset_mode_ == "sleep") arc_col = ui::tone_color(tessera::Tone::ACCENT, theme::SUBTLE);
+    if (preset_mode_ == "Eco") arc_col = ui::tone_color(tessera::Tone::GOOD, theme::SUBTLE);
+    else if (preset_mode_ == "Away") arc_col = ui::tone_color(tessera::Tone::BUSY, theme::SUBTLE);
+    else if (preset_mode_ == "Home") arc_col = ui::color(theme::INSTRUMENT);
+    else if (preset_mode_ == "Sleep") arc_col = ui::tone_color(tessera::Tone::ACCENT, theme::SUBTLE);
     else if (heat) arc_col = ui::tone_color(tessera::Tone::BUSY, theme::SUBTLE);
     lv_obj_set_style_arc_color(arc_, arc_col, LV_PART_INDICATOR);
 bool is_heat = hvac_mode_ == "heat", is_off = hvac_mode_ == "off";
@@ -286,7 +286,7 @@ lv_obj_set_style_bg_color(btn_preset_, ui::color(has_pr ? theme::ACCENT : theme:
 ui::set_color(lbl_preset_, has_pr ? theme::ON_ACCENT : theme::INK);
 if (menu_open_) lv_obj_clear_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
 else lv_obj_add_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
-static const char *kP[4] = {"eco", "away", "home", "sleep"};
+static const char *kP[4] = {"Eco", "Away", "Home", "Sleep"};
 static const uint32_t kIc[4] = {0xF032A, 0xF081C, 0xF02DC, 0xF04B2};
 for (int i = 0; i != 4; ++i) {
 bool act = preset_mode_ == kP[i];
