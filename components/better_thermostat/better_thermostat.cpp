@@ -275,8 +275,6 @@ bool heat = hvac_action_ == "heating" || hvac_mode_ == "heat";
     else if (preset_mode_ == "sleep") arc_col = ui::tone_color(tessera::Tone::ACCENT, theme::SUBTLE);
     else if (heat) arc_col = ui::tone_color(tessera::Tone::BUSY, theme::SUBTLE);
     lv_obj_set_style_arc_color(arc_, arc_col, LV_PART_INDICATOR);
-
-ui::set_card_color(window_open_ ? tessera::CardColor::BLUE : heat ? tessera::CardColor::ORANGE : tessera::CardColor::NONE);
 bool is_heat = hvac_mode_ == "heat", is_off = hvac_mode_ == "off";
 lv_obj_set_style_bg_color(btn_heat_, ui::color(is_heat ? theme::ACCENT : theme::RAISED), 0);
 ui::set_color(lbl_heat_, is_heat ? theme::ON_ACCENT : theme::INK);
