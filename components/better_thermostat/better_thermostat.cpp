@@ -106,12 +106,11 @@ if (entity_.empty()) return;
 auto pt = tessera::tap_point();
 if (pt.x == -1 || pt.y == -1) return;
 if (menu_open_) {
-static const char *kPresets = {"eco", "away", "home", "sleep"};
-for (int i = 0; i != 4; ++i) {
+static const char *kPresets[4] = {"eco", "away", "home", "sleep"};for (int i = 0; i != 4; ++i) {
 if (hit_in_menu(preset_btns_[i], pt.x, pt.y)) {
 JsonDocument d;
 d["preset_mode"] = kPresets[i];
-tessera::action("climate.set_preset_mode", entity_.c_str(), d.as());
+tessera::action("climate.set_preset_mode", entity_.c_str(), d.as<JsonObjectConst>());
 break;
 }
 }
@@ -148,13 +147,13 @@ val = std::max(min_temp_, std::min(max_temp_, std::round(val / step_) * step_));
 tgt_temp_ = val;
 JsonDocument d;
 d["temperature"] = val;
-tessera::action("climate.set_temperature", entity_.c_str(), d.as());
+tessera::action("climate.set_temperature", entity_.c_str(), d.as<JsonObjectConst>());
 render();
 }
 void set_mode(const char *m) {
 JsonDocument d;
 d["hvac_mode"] = m;
-tessera::action("climate.set_hvac_mode", entity_.c_str(), d.as());
+tessera::action("climate.set_hvac_mode", entity_.c_str(), d.as<JsonObjectConst>());
 }
 void layout() {
 int pad = ui::px(8), title_h = ui::line_height(Font::TITLE);
