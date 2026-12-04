@@ -1,0 +1,23 @@
+{
+  "app": {
+    "tile_name": "Better Thermostat",
+    "tile_example": "21.5°",
+    "step_label": "Temperature step (°C)"
+  },
+  "screen": {
+    "choose_entity": "Choose thermostat",
+    "current": "Current",
+    "window_open": "Window open",
+    "heating": "Heating",
+    "cooling": "Cooling",
+    "idle": "Idle",
+    "off": "Off",
+    "mode_heat": "Heat",
+    "mode_cool": "Cool",
+    "mode_auto": "Auto",
+    "mode_heat_cool": "Heat/Cool",
+    "mode_dry": "Dry",
+    "mode_fan_only": "Fan",
+    "mode_off": "Off"
+  }
+}
