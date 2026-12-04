@@ -28,8 +28,9 @@ lv_arc_set_rotation(arc_, 135);
 lv_arc_set_bg_angles(arc_, 0, 270);
 lv_arc_set_range(arc_, 50, 350);
 lv_arc_set_value(arc_, 200);
-lv_obj_remove_style(arc_, nullptr, LV_PART_KNOB);
-lv_obj_remove_flag(arc_, LV_OBJ_FLAG_CLICKABLE);
+lv_obj_set_style_pad_all(arc_, ui::px(4), LV_PART_KNOB);
+lv_obj_add_event_cb(arc_, on_arc_change, LV_EVENT_VALUE_CHANGED, this);
+lv_obj_add_event_cb(arc_, on_arc_release, LV_EVENT_RELEASED, this);
 lv_obj_set_style_arc_width(arc_, ui::px(14), LV_PART_MAIN);
 lv_obj_set_style_arc_width(arc_, ui::px(14), LV_PART_INDICATOR);
  status_lbl_ = ui::label(c.parent, Font::BODY, theme::INK_SOFT);
@@ -128,7 +129,7 @@ if (hit(btn_preset_, pt.x, pt.y)) { menu_open_ = true; render(); return; }
  private:
 uint32_t preset_cp(const tessera::Text &p) {
 if (p == "eco") return 0xF032A;
-if (p == "away") return 0xF0F9B;
+if (p == "away") return 0xF081C;
 if (p == "sleep") return 0xF04B2;
 return 0xF02DC;
 }
@@ -154,7 +155,25 @@ void set_mode(const char *m) {
 JsonDocument d;
 d["hvac_mode"] = m;
 tessera::action("climate.set_hvac_mode", entity_.c_str(), d.as<JsonObjectConst>());
-}
+}  
+static void on_arc_change(lv_event_t *e) {
+    auto *self = static_cast<BetterThermostatTile *>(lv_event_get_user_data(e));
+    if (!self || self->entity_.empty() || self->menu_open_) return;
+    self->dragging_ = true;
+    float raw = lv_arc_get_value(self->arc_) / 10.0f;
+    self->tgt_temp_ = std::max(self->min_temp_, std::min(self->max_temp_, std::round(raw / self->step_) * self->step_));
+    char buf[16];
+    snprintf(buf, sizeof(buf), "%.1f°", self->tgt_temp_);
+    ui::set_text(self->target_lbl_, buf);
+  }
+
+  static void on_arc_release(lv_event_t *e) {
+    auto *self = static_cast<BetterThermostatTile *>(lv_event_get_user_data(e));
+    if (!self || !self->dragging_) return;
+    self->dragging_ = false;
+    self->send_temp(self->tgt_temp_);
+  }
+
 void layout() {
 int pad = ui::px(8), title_h = ui::line_height(Font::TITLE);
 lv_obj_set_size(title_, w_ - pad * 2, title_h);
@@ -211,6 +230,7 @@ ui::set_color(cur_t_icon_, theme::MUTED);
 ui::set_color(cur_t_lbl_, theme::MUTED);
 ui::set_color(cur_h_icon_, theme::MUTED);
 ui::set_color(cur_h_lbl_, theme::MUTED);
+lv_obj_set_style_bg_color(arc_, ui::color(theme::INK), LV_PART_KNOB);
 lv_obj_set_style_arc_color(arc_, ui::color(theme::TRACK), LV_PART_MAIN);
 lv_obj_set_style_bg_color(btn_minus_, ui::color(theme::RAISED), 0);
 lv_obj_set_style_bg_color(btn_plus_, ui::color(theme::RAISED), 0);
@@ -243,10 +263,19 @@ ui::set_text(cur_t_lbl_, buf);
 if (!std::isnan(cur_hum_)) snprintf(buf, sizeof(buf), "%.0f%%", cur_hum_);
 else snprintf(buf, sizeof(buf), "--");
 ui::set_text(cur_h_lbl_, buf);
-lv_arc_set_range(arc_, (int)std::round(min_temp_ * 10), (int)std::round(max_temp_ * 10));
-lv_arc_set_value(arc_, (int)std::round(tgt_temp_ * 10));
+if (!dragging_) {
+  lv_arc_set_range(arc_, (int)std::round(min_temp_ * 10), (int)std::round(max_temp_ * 10));
+  lv_arc_set_value(arc_, (int)std::round(tgt_temp_ * 10));
+}
 bool heat = hvac_action_ == "heating" || hvac_mode_ == "heat";
-lv_obj_set_style_arc_color(arc_, ui::tone_color(heat ? tessera::Tone::BUSY : tessera::Tone::NORMAL, theme::SUBTLE), LV_PART_INDICATOR);
+    lv_color_t arc_col = ui::tone_color(tessera::Tone::NORMAL, theme::SUBTLE);
+    if (preset_mode_ == "eco") arc_col = ui::tone_color(tessera::Tone::GOOD, theme::SUBTLE);
+    else if (preset_mode_ == "away") arc_col = ui::tone_color(tessera::Tone::BUSY, theme::SUBTLE);
+    else if (preset_mode_ == "home") arc_col = ui::color(theme::INSTRUMENT);
+    else if (preset_mode_ == "sleep") arc_col = ui::tone_color(tessera::Tone::ACCENT, theme::SUBTLE);
+    else if (heat) arc_col = ui::tone_color(tessera::Tone::BUSY, theme::SUBTLE);
+    lv_obj_set_style_arc_color(arc_, arc_col, LV_PART_INDICATOR);
+
 ui::set_card_color(window_open_ ? tessera::CardColor::BLUE : heat ? tessera::CardColor::ORANGE : tessera::CardColor::NONE);
 bool is_heat = hvac_mode_ == "heat", is_off = hvac_mode_ == "off";
 lv_obj_set_style_bg_color(btn_heat_, ui::color(is_heat ? theme::ACCENT : theme::RAISED), 0);
@@ -260,7 +289,7 @@ ui::set_color(lbl_preset_, has_pr ? theme::ON_ACCENT : theme::INK);
 if (menu_open_) lv_obj_clear_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
 else lv_obj_add_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
 static const char *kP[4] = {"eco", "away", "home", "sleep"};
-static const uint32_t kIc[4] = {0xF032A, 0xF0F9B, 0xF02DC, 0xF04B2};
+static const uint32_t kIc[4] = {0xF032A, 0xF081C, 0xF02DC, 0xF04B2};
 for (int i = 0; i != 4; ++i) {
 bool act = preset_mode_ == kP[i];
 lv_obj_set_style_bg_color(preset_btns_[i], ui::color(act ? theme::ACCENT : theme::RAISED), 0);
@@ -271,7 +300,7 @@ ui::set_text(preset_lbls_[i], ui::icon(kIc[i]));
 const tessera::Plugin *plugin_;
 int w_ = 0, h_ = 0;
 float step_ = 0.5f, cur_temp_ = NAN, cur_hum_ = NAN, tgt_temp_ = 20.0f, min_temp_ = 5.0f, max_temp_ = 35.0f;
-bool has_state_ = false, window_open_ = false, menu_open_ = false;
+bool has_state_ = false, window_open_ = false, menu_open_ = false, dynamic_bg_ = true, dragging_ = false;
 tessera::Text entity_, tile_name_, hvac_mode_, hvac_action_, preset_mode_;
 lv_obj_t *title_{}, *arc_{}, *status_lbl_{}, *win_icon_{}, *target_lbl_{};
 lv_obj_t *cur_t_icon_{}, *cur_t_lbl_{}, *cur_h_icon_{}, *cur_h_lbl_{};
