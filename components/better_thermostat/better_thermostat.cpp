@@ -128,7 +128,7 @@ if (hit(btn_preset_, pt.x, pt.y)) { menu_open_ = true; render(); return; }
  private:
 uint32_t preset_cp(const tessera::Text &p) {
 if (p == "eco") return 0xF032A;
-if (p == "away") return 0xF0583;
+if (p == "away") return 0xF0F9B;
 if (p == "sleep") return 0xF04B2;
 return 0xF02DC;
 }
@@ -260,7 +260,7 @@ ui::set_color(lbl_preset_, has_pr ? theme::ON_ACCENT : theme::INK);
 if (menu_open_) lv_obj_clear_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
 else lv_obj_add_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
 static const char *kP[4] = {"eco", "away", "home", "sleep"};
-static const uint32_t kIc[4] = {0xF032A, 0xF0583, 0xF02DC, 0xF04B2};
+static const uint32_t kIc[4] = {0xF032A, 0xF0F9B, 0xF02DC, 0xF04B2};
 for (int i = 0; i != 4; ++i) {
 bool act = preset_mode_ == kP[i];
 lv_obj_set_style_bg_color(preset_btns_[i], ui::color(act ? theme::ACCENT : theme::RAISED), 0);
