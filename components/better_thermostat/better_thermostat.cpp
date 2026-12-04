@@ -9,6 +9,9 @@ namespace esphome::better_thermostat {
 
 using tessera::Font;
 namespace ui = tessera::ui;
+namespace theme = tessera::theme;
+namespace roomy = tessera::roomy;
+
 
 class BetterThermostatTile : public tessera::Tile {
  public:
@@ -98,7 +101,7 @@ for (int i = 0; i < mode_count_; ++i) {
 if (hit(mode_btns_[i], pt.x, pt.y)) {
 JsonDocument d;
 d["hvac_mode"] = modes_[i].c_str();
-tessera::action("climate.set_hvac_mode", entity_.c_str(), d.as());
+tessera::action("climate.set_hvac_mode", entity_.c_str(), d.as<JsonObjectConst>());
 return;
 }
 }
@@ -115,7 +118,7 @@ val = std::max(min_temp_, std::min(max_temp_, std::round(val / step_) * step_));
 tgt_temp_ = val;
 JsonDocument d;
 d["temperature"] = val;
-tessera::action("climate.set_temperature", entity_.c_str(), d.as());
+tessera::action("climate.set_temperature", entity_.c_str(), d.as<JsonObjectConst>());
 render();
 }
   void layout() {
