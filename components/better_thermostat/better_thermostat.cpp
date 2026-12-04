@@ -9,9 +9,6 @@ namespace esphome::better_thermostat {
 
 using tessera::Font;
 namespace ui = tessera::ui;
-namespace theme = tessera::theme;
-namespace roomy = tessera::roomy;
-
 
 class BetterThermostatTile : public tessera::Tile {
  public:
@@ -177,7 +174,7 @@ char buf[32];
 snprintf(buf, sizeof(buf), "%.1f°", tgt_temp_);
 ui::set_font(target_lbl_, ui::covers(buf, Font::DIGITS) ? Font::DIGITS : Font::VALUE);
 ui::set_text(target_lbl_, buf);
-if (!std::isnan(cur_temp_)) snprintf(buf, sizeof(buf), "%s: %.1f°", plugin_->text("current").c_str(), cur_temp_);
+if (!std::isnan(cur_temp_)) snprintf(buf, sizeof(buf), "%s: %.1f°", plugin_->text("current"), cur_temp_);
 else buf[0] = '\0';
 ui::set_text(current_lbl_, buf);
 std::string st = window_open_ ? plugin_->text("window_open") : roomy::plain(hvac_action_.empty() ? hvac_mode_ : hvac_action_);
@@ -193,7 +190,7 @@ bool act = modes_[i] == hvac_mode_;
 lv_obj_set_style_bg_color(mode_btns_[i], ui::color(act ? theme::ACCENT : theme::RAISED), 0);
 ui::set_color(mode_lbls_[i], act ? theme::ON_ACCENT : theme::INK);
 std::string k = std::string("mode_") + modes_[i].c_str();
-std::string lbl = plugin_->text(k);
+std::string lbl = plugin_->text(k.c_str());
 ui::set_text(mode_lbls_[i], lbl.empty() ? roomy::plain(modes_[i]) : lbl);
 }
 }
