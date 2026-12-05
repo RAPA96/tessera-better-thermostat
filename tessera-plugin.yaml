@@ -15,6 +15,7 @@ permissions:
   home_assistant_actions:
     - climate.set_temperature
     - climate.set_hvac_mode
+    - climate.set_preset_mode
 
 tiles:
   - id: bt_card
