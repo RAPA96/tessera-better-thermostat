@@ -78,6 +78,9 @@ preset_btns_[i] = ui::block(menu_bg_, theme::RAISED);
 preset_lbls_[i] = ui::label(preset_btns_[i], Font::ICON, theme::INK);
 lv_obj_center(preset_lbls_[i]);
 }
+lv_obj_remove_flag(menu_bg_, LV_OBJ_FLAG_CLICKABLE);
+for (int i = 0; i < 4; ++i) lv_obj_remove_flag(preset_btns_[i], LV_OBJ_FLAG_CLICKABLE);
+lv_obj_move_foreground(menu_bg_);
 layout();
 apply_theme();
 } 
