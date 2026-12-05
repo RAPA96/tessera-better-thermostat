@@ -33,6 +33,8 @@ lv_obj_add_event_cb(arc_, on_arc_change, LV_EVENT_VALUE_CHANGED, this);
 lv_obj_add_event_cb(arc_, on_arc_release, LV_EVENT_RELEASED, this);
 lv_obj_set_style_arc_width(arc_, ui::px(14), LV_PART_MAIN);
 lv_obj_set_style_arc_width(arc_, ui::px(14), LV_PART_INDICATOR);
+lv_obj_add_flag(arc_, LV_OBJ_FLAG_ADV_HITTEST);
+lv_obj_move_background(arc_);
  status_lbl_ = ui::label(c.parent, Font::BODY, theme::INK_SOFT);
 lv_obj_set_style_text_align(status_lbl_, LV_TEXT_ALIGN_CENTER, 0);
 win_icon_ = ui::label(c.parent, Font::ICON, theme::INK);
@@ -102,30 +104,30 @@ apply_theme();
   void on_tick(uint32_t) override { render(); }
   void on_theme() override { apply_theme(); render(); }
 
-    void on_tap() override {
-if (entity_.empty()) return;
-auto pt = tessera::tap_point();
-if (pt.x == -1 || pt.y == -1) return;
-if (menu_open_) {
-static const char *kPresets[4] = {"Eco", "Away", "Home", "Sleep"};for (int i = 0; i != 4; ++i) {
-if (hit_in_menu(preset_btns_[i], pt.x, pt.y)) {
-JsonDocument d;
-d["preset_mode"] = kPresets[i];
-tessera::action("climate.set_preset_mode", entity_.c_str(), d.as<JsonObjectConst>());
-break;
-}
-}
-menu_open_ = false;
-render();
-return;
-}
-if (hit(btn_minus_, pt.x, pt.y)) { send_temp(tgt_temp_ - step_); return; }
-if (hit(btn_plus_, pt.x, pt.y)) { send_temp(tgt_temp_ + step_); return; }
-if (hit(btn_heat_, pt.x, pt.y)) { set_mode("heat"); return; }
-if (hit(btn_off_, pt.x, pt.y)) { set_mode("off"); return; }
-if (hit(btn_preset_, pt.x, pt.y)) { menu_open_ = true; render(); return; }
-}
-
+      void on_tap() override {
+    if (entity_.empty()) return;
+    auto pt = tessera::tap_point();
+    if (pt.x == -1 || pt.y == -1) return;
+    if (menu_open_) {
+      static const char *kPresets[4] = {"Eco", "Away", "Home", "Sleep"};
+      for (int i = 0; i != 4; ++i) {
+        if (hit_in_menu(preset_btns_[i], pt.x, pt.y)) {
+          JsonDocument d;
+          d["preset_mode"] = kPresets[i];
+          tessera::action("climate.set_preset_mode", entity_.c_str(), d.as<JsonObjectConst>());
+          break;
+        }
+      }
+      menu_open_ = false;
+      render();
+      return;
+    }
+    if (hit(btn_minus_, pt.x, pt.y)) { send_temp(tgt_temp_ - step_); return; }
+    if (hit(btn_plus_, pt.x, pt.y)) { send_temp(tgt_temp_ + step_); return; }
+    if (hit(btn_heat_, pt.x, pt.y)) { set_mode("heat"); return; }
+    if (hit(btn_off_, pt.x, pt.y)) { set_mode("off"); return; }
+    if (hit(btn_preset_, pt.x, pt.y)) { menu_open_ = true; render(); return; }
+  }
  private:
 uint32_t preset_cp(const tessera::Text &p) {
 if (p == "Eco") return 0xF032A;
@@ -220,6 +222,7 @@ for (int i = 0; i < 4; ++i) {
 lv_obj_set_size(preset_btns_[i], pb_w, pb_h);
 lv_obj_set_pos(preset_btns_[i], gap + i * (pb_w + gap), gap);
 }
+lv_obj_update_layout(menu_bg_);
 }
   void apply_theme() {
 ui::set_color(title_, theme::INK);
@@ -284,8 +287,13 @@ ui::set_text(lbl_preset_, ui::icon(preset_cp(preset_mode_)));
 bool has_pr = !preset_mode_.empty() && preset_mode_ != "none";
 lv_obj_set_style_bg_color(btn_preset_, ui::color(has_pr ? theme::ACCENT : theme::RAISED), 0);
 ui::set_color(lbl_preset_, has_pr ? theme::ON_ACCENT : theme::INK);
-if (menu_open_) lv_obj_clear_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
-else lv_obj_add_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
+if (menu_open_) {
+  lv_obj_clear_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_remove_flag(arc_, LV_OBJ_FLAG_CLICKABLE);
+} else {
+  lv_obj_add_flag(menu_bg_, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_add_flag(arc_, LV_OBJ_FLAG_CLICKABLE);
+}
 static const char *kP[4] = {"Eco", "Away", "Home", "Sleep"};
 static const uint32_t kIc[4] = {0xF032A, 0xF081C, 0xF02DC, 0xF04B2};
 for (int i = 0; i != 4; ++i) {
